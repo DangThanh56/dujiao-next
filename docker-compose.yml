@@ -1,0 +1,22 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dujiao-next
+    restart: unless-stopped
+    ports:
+      - "3000:8080"
+    volumes:
+      - ./config.yml:/app/config.yml:ro
+      - dujiao_db:/app/db
+      - dujiao_uploads:/app/uploads
+      - dujiao_logs:/app/logs
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    command: ["./dujiao-next", "-mode", "api"]
+
+volumes:
+  dujiao_db:
+  dujiao_uploads:
+  dujiao_logs:
