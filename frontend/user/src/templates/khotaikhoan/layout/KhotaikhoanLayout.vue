@@ -8,17 +8,10 @@
           <!-- Brand Logo -->
           <RouterLink to="/" class="flex shrink-0 items-center gap-2.5">
             <img
-              v-if="brandLogo"
-              :src="brandLogo"
+              :src="brandLogo || defaultLogo"
               :alt="brandName"
-              class="h-9 w-9 rounded-xl object-contain"
+              class="h-12 w-12 rounded-xl object-cover shadow-sm"
             />
-            <span
-              v-else
-              class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#1c61e7] to-[#4f46e5] text-white shadow-sm"
-            >
-              <Crown class="h-5 w-5" />
-            </span>
             <div class="flex flex-col leading-tight">
               <span class="text-[18px] font-extrabold tracking-tight text-[#0f172a]">{{ brandName }}</span>
               <span class="hidden text-[11px] font-medium text-[#64748b] sm:block">Phần mềm bản quyền giá tốt</span>
@@ -263,9 +256,11 @@
           <!-- Col 1: Brand -->
           <div>
             <div class="flex items-center gap-2.5">
-              <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#1c61e7] to-[#4f46e5] text-white">
-                <Crown class="h-5 w-5" />
-              </span>
+              <img
+                :src="brandLogo || defaultLogo"
+                :alt="brandName"
+                class="h-12 w-12 rounded-xl object-cover shadow-sm"
+              />
               <span class="text-lg font-extrabold text-[#0f172a]">{{ brandName }}</span>
             </div>
             <p class="mt-3 text-sm leading-relaxed text-[#64748b]">
@@ -346,7 +341,6 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardList,
-  Crown,
   Globe,
   Headphones,
   LayoutGrid,
@@ -364,6 +358,7 @@ import { useUserAuthStore } from '../../../stores/userAuth'
 import { useLocalized } from '../../../composables/useProduct'
 import { useFooterConfig } from '../../../composables/useFooterConfig'
 import { getImageUrl } from '../../../utils/image'
+import defaultLogo from '../assets/logo.jpg'
 import '../styles/khotaikhoan.css'
 
 const router = useRouter()
@@ -385,7 +380,7 @@ const year = new Date().getFullYear()
 
 const brandName = computed(() => {
   const s = String(appStore.config?.brand?.site_name || '').trim()
-  return s || 'Kho Tài Khoản'
+  return s || 'Tạp Hóa AI'
 })
 
 const brandLogo = computed(() => {

@@ -425,7 +425,7 @@ const {
 
 
 usePageSeo({
-  title: () => appStore.config?.brand?.site_name || 'Kho Tài Khoản',
+  title: () => appStore.config?.brand?.site_name || 'Tạp Hóa AI',
 })
 
 const loading = ref(true)
@@ -436,7 +436,7 @@ const selectedTabCategory = ref<number>(0)
 const quickBuyOpen = ref(false)
 const quickBuyProduct = ref<any>(null)
 
-const brandName = computed(() => String(appStore.config?.brand?.site_name || '').trim() || 'Kho Tài Khoản')
+const brandName = computed(() => String(appStore.config?.brand?.site_name || '').trim() || 'Tạp Hóa AI')
 
 const getProductPrice = (p: any) => {
   const ex = getCardExclusivePrice(p)
