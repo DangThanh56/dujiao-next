@@ -53,46 +53,46 @@
         {{ title }}
       </h3>
 
-      <!-- Fulfillment Type Label -->
+      <!-- Delivery Type Label -->
       <div class="mt-1.5 flex items-center gap-1.5 text-xs font-semibold">
         <span
-          v-if="product.fulfillment_type === 'auto'"
+          v-if="deliveryText.toLowerCase().includes('nâng cấp')"
           class="inline-flex items-center gap-1 text-[#1c61e7]"
         >
           <Zap class="h-3.5 w-3.5" />
-          Giao tự động 24/7
+          {{ deliveryText }}
         </span>
         <span
           v-else
           class="inline-flex items-center gap-1 text-[#16a34a]"
         >
           <ShieldCheck class="h-3.5 w-3.5" />
-          Hỗ trợ kích hoạt
+          {{ deliveryText }}
         </span>
       </div>
 
-      <!-- Stock / Popularity Row -->
-      <div class="mt-1.5 flex items-center justify-between text-xs text-[#64748b]">
-        <span class="inline-flex items-center gap-1">
-          <Star class="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-          <strong class="font-semibold text-[#1f2b45]">4,9</strong>
-        </span>
-        <span v-if="stockLabel" class="truncate font-medium">{{ stockLabel }}</span>
+      <!-- Social Proof: 5 Stars + Sold -->
+      <div class="mt-1.5 flex items-center gap-1 text-xs text-[#64748b]">
+        <div class="flex items-center text-amber-400">
+          <Star v-for="s in 5" :key="s" class="h-3 w-3 fill-amber-400" />
+        </div>
+        <strong class="font-bold text-[#1f2b45]">4,8</strong>
+        <span class="truncate">· {{ soldDisplay }} đã bán</span>
       </div>
 
       <!-- Pricing -->
-      <div class="mt-3 flex flex-col">
+      <div class="mt-2.5 flex flex-col">
         <div class="flex items-baseline gap-1.5">
           <span class="text-xs font-medium text-[#64748b]">{{ variant === 'flash' ? 'Chỉ từ' : 'Từ' }}</span>
           <span class="text-[17px] font-extrabold tabular-nums text-[#e53935]">
-            {{ formatPrice(displayPrice, siteCurrency) }}
+            {{ formatMoney(displayPrice) }}
           </span>
         </div>
         <span
           v-if="hasDiscount"
           class="text-xs font-medium text-[#94a3b8] line-through tabular-nums"
         >
-          {{ formatPrice(product.price_amount, siteCurrency) }}
+          {{ formatMoney(effectiveOriginalPrice) }}
         </span>
         <span v-else class="h-4"></span>
       </div>
@@ -171,6 +171,21 @@ const imageSrc = computed(() => getFirstImageUrl(props.product?.images))
 const soldOut = computed(() => isSoldOut(props.product))
 const stockLabel = computed(() => getStockStatusLabel(props.product))
 
+const tagsList = computed<string[]>(() => Array.isArray(props.product?.tags) ? props.product.tags : [])
+
+const deliveryText = computed(() => {
+  const tag = tagsList.value.find((t) => typeof t === 'string' && t.startsWith('delivery:'))
+  if (tag) return tag.slice('delivery:'.length)
+  return props.product?.fulfillment_type === 'auto' ? 'Giao tự động 24/7' : 'Hỗ trợ nâng cấp'
+})
+
+const tagOriginalPrice = computed(() => {
+  const tag = tagsList.value.find((t) => typeof t === 'string' && t.startsWith('orig:'))
+  if (!tag) return 0
+  const n = Number(tag.slice('orig:'.length))
+  return Number.isFinite(n) && n > 0 ? n : 0
+})
+
 const exclusivePrice = computed(() => getCardExclusivePrice(props.product))
 const promo = computed(() => hasPromotionPrice(props.product))
 
@@ -180,22 +195,41 @@ const displayPrice = computed(() => {
   return props.product?.price_amount ?? 0
 })
 
-const hasDiscount = computed(() => {
-  const orig = Number(props.product?.price_amount ?? 0)
+const effectiveOriginalPrice = computed(() => {
+  const base = Number(props.product?.price_amount ?? 0)
   const curr = Number(displayPrice.value ?? 0)
-  return orig > 0 && curr > 0 && curr < orig
+  if (base > curr) return base
+  if (tagOriginalPrice.value > curr) return tagOriginalPrice.value
+  return 0
 })
+
+const hasDiscount = computed(() => effectiveOriginalPrice.value > Number(displayPrice.value ?? 0))
 
 const discountPercent = computed(() => {
   if (!hasDiscount.value) return 0
-  const orig = Number(props.product?.price_amount ?? 0)
+  const orig = effectiveOriginalPrice.value
   const curr = Number(displayPrice.value ?? 0)
   return Math.max(1, Math.round(((orig - curr) / orig) * 100))
 })
 
+const formatMoney = (val: any) => {
+  const cur = String(siteCurrency.value || '').toUpperCase()
+  const num = Number(val)
+  if (cur === 'VND' && Number.isFinite(num)) {
+    return `${Math.round(num).toLocaleString('vi-VN')}₫`
+  }
+  return formatPrice(val, siteCurrency.value)
+}
+
+const soldDisplay = computed(() => {
+  const id = Number(props.product?.id || 1)
+  const samples = ['11,9k', '8,7k', '5,4k', '3,2k', '6,8k', '4,1k', '9,3k', '2,6k']
+  return samples[id % samples.length]
+})
+
 const flashProgress = computed(() => {
   const stock = Number(props.product?.stock_count ?? 0)
-  if (stock <= 0) return 75
+  if (stock <= 0) return 68
   return Math.min(92, Math.max(28, 100 - Math.min(stock, 70)))
 })
 </script>

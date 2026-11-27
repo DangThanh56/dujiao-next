@@ -127,19 +127,19 @@
             <!-- Horizontal Nav Links -->
             <nav class="hidden items-center gap-5 overflow-x-auto text-[13.5px] font-semibold text-[#1f2b45] md:flex">
               <RouterLink
-                v-for="cat in topCategories.slice(0, 5)"
+                v-for="cat in topCategories.slice(0, 6)"
                 :key="cat.id"
                 :to="`/categories/${cat.slug}`"
                 class="whitespace-nowrap transition hover:text-[#1c61e7]"
               >
                 {{ getLocalizedText(cat.name) }}
               </RouterLink>
-              <RouterLink
-                to="/products"
+              <a
+                href="/#flash-sale"
                 class="whitespace-nowrap font-bold text-[#ff5a55] transition hover:opacity-80"
               >
-                ⚡ Ưu đãi Hot
-              </RouterLink>
+                ⚡ Flash Sale
+              </a>
               <RouterLink
                 to="/blog"
                 class="whitespace-nowrap transition hover:text-[#1c61e7]"
@@ -320,6 +320,20 @@
       </div>
     </footer>
 
+    <!-- Floating AI Assistant Pill (Bottom-Left) -->
+    <RouterLink
+      to="/categories/cong-cu-ai"
+      class="fixed bottom-5 left-5 z-40 hidden items-center gap-2.5 rounded-full border border-[#dce6f7] bg-white px-4 py-2.5 shadow-lg transition hover:-translate-y-0.5 hover:border-[#1c61e7] sm:flex"
+    >
+      <span class="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#1c61e7] to-[#4f46e5] text-xs font-extrabold text-white">
+        AI
+      </span>
+      <span class="flex flex-col leading-tight">
+        <span class="text-xs font-extrabold text-[#0f172a]">Trợ lý AI</span>
+        <span class="text-[11px] text-[#64748b]">Hỏi giá, chọn gói trong vài giây</span>
+      </span>
+    </RouterLink>
+
     <!-- Floating Support Button -->
     <a
       v-if="supportLink"
@@ -429,7 +443,7 @@ onMounted(async () => {
   try {
     const res = await categoryAPI.list()
     const list = res.data?.data || []
-    topCategories.value = list.filter((c: any) => !c.parent_id)
+    topCategories.value = list.filter((c: any) => !c.parent_id).sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
   } catch {
     topCategories.value = []
   }

@@ -28,6 +28,12 @@ export function useLocalized() {
     if (cur === null || cur === undefined || cur === '') {
       return displayAmount
     }
+    if (String(cur).toUpperCase() === 'VND') {
+      const num = Number(displayAmount)
+      if (Number.isFinite(num)) {
+        return `${Math.round(num).toLocaleString('vi-VN')}₫`
+      }
+    }
     return `${displayAmount} ${cur}`
   }
 

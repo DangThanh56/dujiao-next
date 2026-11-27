@@ -1,11 +1,11 @@
 <template>
-  <div class="pb-8">
+  <div class="pb-10">
     <!-- ==================== 1. HERO BENTO GRID ==================== -->
     <section class="mx-auto max-w-[1222px] px-4 pt-5 sm:px-6">
-      <div class="grid gap-4 lg:grid-cols-[1.38fr_1fr]">
-        <!-- Left (~58%): Main Banner Carousel -->
+      <div class="grid items-stretch gap-3.5 lg:grid-cols-2">
+        <!-- Left (50%): Main Banner Carousel matching right column height -->
         <div
-          class="relative min-h-[240px] overflow-hidden rounded-[16px] bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#1c61e7] shadow-md sm:min-h-[320px]"
+          class="relative min-h-[220px] overflow-hidden rounded-[16px] bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#1c61e7] shadow-md"
           @touchstart="onBannerTouchStart"
           @touchend="onBannerTouchEnd"
         >
@@ -13,29 +13,12 @@
             <img
               :src="heroImage"
               :alt="heroTitle"
-              class="h-full w-full cursor-pointer object-cover"
+              class="block h-full w-full cursor-pointer object-cover lg:absolute lg:inset-0"
               @click="goToHeroLink"
             />
-            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent"></div>
-            <div class="absolute bottom-5 left-5 right-5 flex flex-col items-start gap-2 text-white">
-              <span v-if="heroBadge" class="rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur-sm">
-                {{ heroBadge }}
-              </span>
-              <h2 class="text-xl font-extrabold leading-snug sm:text-2xl">{{ heroTitle }}</h2>
-              <p v-if="heroSubtitle" class="line-clamp-2 text-xs text-white/85 sm:text-sm">{{ heroSubtitle }}</p>
-              <button
-                type="button"
-                class="mt-1 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-[#1c61e7] shadow transition hover:bg-[#eaf3ff]"
-                @click="goToHeroLink"
-              >
-                {{ heroPrimaryButtonText }} →
-              </button>
-            </div>
           </template>
-
-          <!-- Clean Fallback Hero Slide when no banners configured yet -->
           <template v-else>
-            <div class="flex h-full min-h-[240px] flex-col justify-between p-6 text-white sm:min-h-[320px] sm:p-8">
+            <div class="flex h-full min-h-[240px] flex-col justify-between p-6 text-white sm:min-h-[340px] sm:p-8">
               <div>
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur-sm">
                   <Sparkles class="h-3.5 w-3.5 text-amber-300" />
@@ -44,25 +27,13 @@
                 <h2 class="mt-4 max-w-md text-2xl font-extrabold leading-tight sm:text-3xl">
                   Tài khoản Premium &amp; Công cụ AI bản quyền giá tốt
                 </h2>
-                <p class="mt-2.5 max-w-md text-sm text-blue-100">
-                  Nhận tài khoản ngay lập tức sau khi thanh toán. Bảo hành uy tín suốt thời gian sử dụng.
-                </p>
               </div>
-              <div class="mt-6 flex flex-wrap gap-3">
-                <RouterLink
-                  to="/products"
-                  class="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#1c61e7] shadow transition hover:bg-[#eaf3ff]"
-                >
-                  Khám phá ngay
-                  <ArrowRight class="h-4 w-4" />
-                </RouterLink>
-                <RouterLink
-                  to="/guest/orders"
-                  class="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
-                >
-                  Tra cứu đơn hàng
-                </RouterLink>
-              </div>
+              <RouterLink
+                to="/products"
+                class="inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#1c61e7] shadow transition hover:bg-[#eaf3ff]"
+              >
+                Khám phá ngay <ArrowRight class="h-4 w-4" />
+              </RouterLink>
             </div>
           </template>
 
@@ -71,7 +42,7 @@
             <button
               type="button"
               aria-label="Banner trước"
-              class="absolute left-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white backdrop-blur-sm transition hover:bg-black/55"
+              class="absolute left-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white backdrop-blur-sm transition hover:bg-black/55"
               @click.stop="handlePrevHeroBanner"
             >
               <ChevronLeft class="h-4 w-4" />
@@ -79,12 +50,12 @@
             <button
               type="button"
               aria-label="Banner tiếp"
-              class="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white backdrop-blur-sm transition hover:bg-black/55"
+              class="absolute right-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white backdrop-blur-sm transition hover:bg-black/55"
               @click.stop="handleNextHeroBanner"
             >
               <ChevronRight class="h-4 w-4" />
             </button>
-            <div class="absolute bottom-3 right-4 flex gap-1.5">
+            <div class="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
               <button
                 v-for="(_, idx) in banners"
                 :key="idx"
@@ -98,56 +69,40 @@
         </div>
 
         <!-- Right (~42%): 1 Wide Top Promo + 2 Bottom Half Cards -->
-        <div class="flex flex-col gap-4">
-          <!-- Top Promo Card -->
+        <div class="flex flex-col gap-3.5">
+          <!-- Top Promo Banner -->
           <RouterLink
-            :to="featuredHeroProduct ? `/products/${featuredHeroProduct.slug}` : '/products'"
-            class="group relative flex flex-1 flex-col justify-between overflow-hidden rounded-[16px] bg-gradient-to-r from-[#3e2a66] via-[#5b21b6] to-[#7c3aed] p-5 text-white shadow-md transition hover:-translate-y-0.5"
+            to="/products/tai-khoan-capcut-pro"
+            class="group relative block overflow-hidden rounded-[16px] bg-[#1e1b4b] shadow-md transition hover:-translate-y-0.5"
           >
-            <div class="flex items-center justify-between gap-2">
-              <span class="rounded-full bg-[#ff5a55] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide">
-                ⚡ MEGA SALE
-              </span>
-              <span class="text-xs font-semibold text-purple-200">Giao tự động</span>
-            </div>
-            <div class="mt-3">
-              <h3 class="line-clamp-1 text-lg font-extrabold">
-                {{ featuredHeroProduct ? getLocalizedText(featuredHeroProduct.title) : 'Tài khoản AI & Thiết kế Pro' }}
-              </h3>
-              <p class="mt-1 text-sm font-bold text-amber-300">
-                <template v-if="featuredHeroProduct">
-                  CHỈ TỪ {{ formatPrice(getProductPrice(featuredHeroProduct), siteCurrency) }}
-                </template>
-                <template v-else>
-                  TIẾT KIỆM ĐẾN 70% GIÁ GỐC
-                </template>
-              </p>
-            </div>
-            <span class="mt-3 inline-flex w-fit items-center gap-1 rounded-full bg-white px-3.5 py-1 text-xs font-bold text-[#3e2a66] transition group-hover:bg-amber-300">
-              Mua ngay →
-            </span>
+            <img
+              src="https://khotaikhoan.net/wp-content/uploads/2026/11/capcut-pro-banner-1111.webp"
+              alt="CapCut Pro Mega Sale"
+              class="block h-auto w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+            />
           </RouterLink>
 
           <!-- Bottom 2 Half Cards -->
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid grid-cols-2 gap-3.5">
             <RouterLink
-              v-for="(item, idx) in secondaryHeroProducts"
-              :key="item ? item.id : `fallback-${idx}`"
-              :to="item ? `/products/${item.slug}` : '/products'"
-              class="flex flex-col justify-between rounded-[16px] p-4 text-white shadow-sm transition hover:-translate-y-0.5"
-              :class="idx === 0 ? 'bg-gradient-to-br from-[#0284c7] to-[#1c61e7]' : 'bg-gradient-to-br from-[#4f46e5] to-[#06b6d4]'"
+              to="/products/key-api-claude"
+              class="group relative block overflow-hidden rounded-[16px] bg-[#0f172a] shadow-sm transition hover:-translate-y-0.5"
             >
-              <span class="text-[11px] font-bold uppercase tracking-wider text-white/80">
-                {{ idx === 0 ? 'Bán chạy' : 'Ưu đãi hot' }}
-              </span>
-              <div class="mt-2">
-                <div class="line-clamp-2 text-sm font-extrabold leading-snug">
-                  {{ item ? getLocalizedText(item.title) : (idx === 0 ? 'Công cụ AI Pro' : 'Phần mềm bản quyền') }}
-                </div>
-                <div class="mt-1 text-xs font-bold text-amber-200">
-                  {{ item ? `Từ ${formatPrice(getProductPrice(item), siteCurrency)}` : 'Xem ngay →' }}
-                </div>
-              </div>
+              <img
+                src="https://khotaikhoan.net/wp-content/uploads/2026/11/key-api-claude-banner-1111.webp"
+                alt="Key API Claude"
+                class="block h-auto w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+              />
+            </RouterLink>
+            <RouterLink
+              to="/products/tai-khoan-google-ai-ultra"
+              class="group relative block overflow-hidden rounded-[16px] bg-[#0f172a] shadow-sm transition hover:-translate-y-0.5"
+            >
+              <img
+                src="https://khotaikhoan.net/wp-content/uploads/2026/11/google-ai-pro-banner-1111.webp"
+                alt="Google AI Pro"
+                class="block h-auto w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+              />
             </RouterLink>
           </div>
         </div>
@@ -156,34 +111,26 @@
 
     <!-- ==================== 2. INTRO & QUICK CATEGORY STRIP ==================== -->
     <section class="mx-auto mt-5 max-w-[1222px] px-4 sm:px-6">
-      <div class="rounded-[16px] border border-[#e5edf7] bg-white p-5 shadow-[0_10px_28px_rgba(15,23,42,0.05)] sm:p-6">
-        <div class="grid items-center gap-5 lg:grid-cols-[1.3fr_1fr]">
-          <div>
-            <h1 class="text-xl font-extrabold leading-snug text-[#0f172a] sm:text-2xl">
+      <div class="relative overflow-hidden rounded-[16px] border border-[#e5edf7] border-l-4 border-l-[#1c61e7] bg-white px-5 py-4 shadow-[0_10px_28px_rgba(15,23,42,0.05)] sm:px-6 sm:py-5">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div class="min-w-0">
+            <h1 class="text-lg font-extrabold leading-snug text-[#0f172a] sm:text-[21px] lg:whitespace-nowrap">
               {{ brandName }}: hỗ trợ nâng cấp tài khoản premium <span class="text-[#1c61e7]">giá tốt</span>
             </h1>
-            <p class="mt-2 text-sm text-[#475569]">
-              Công cụ AI, thiết kế, học tập và phần mềm bản quyền cho công việc. Thanh toán nhanh, giao tài khoản tự động ngay lập tức.
+            <p class="mt-1 text-[13px] text-[#64748b] lg:whitespace-nowrap">
+              Công cụ AI và phần mềm bản quyền cho học tập, thiết kế, công việc. Thanh toán QR tự xác nhận.
             </p>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid shrink-0 grid-cols-2 gap-2">
             <RouterLink
               v-for="cat in quickCategories"
               :key="cat.id"
               :to="`/categories/${cat.slug}`"
-              class="flex items-center gap-2.5 rounded-xl bg-[#eaf3ff] px-3.5 py-2.5 text-xs font-bold text-[#1c61e7] transition hover:bg-[#1c61e7] hover:text-white sm:text-sm"
+              class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#f0f6ff] px-4 py-2 text-xs font-bold text-[#1f2b45] transition hover:bg-[#1c61e7] hover:text-white"
             >
-              <Sparkles class="h-4 w-4 shrink-0" />
-              <span class="truncate">{{ getLocalizedText(cat.name) }}</span>
-            </RouterLink>
-            <RouterLink
-              v-if="!quickCategories.length"
-              to="/products"
-              class="col-span-2 flex items-center justify-center gap-2 rounded-xl bg-[#eaf3ff] px-4 py-3 text-sm font-bold text-[#1c61e7] transition hover:bg-[#1c61e7] hover:text-white"
-            >
-              <LayoutGrid class="h-4 w-4" />
-              <span>Xem tất cả danh mục sản phẩm</span>
+              <Sparkles class="h-3.5 w-3.5 shrink-0 text-[#1c61e7]" />
+              <span>{{ getLocalizedText(cat.name) }}</span>
             </RouterLink>
           </div>
         </div>
@@ -191,9 +138,13 @@
     </section>
 
     <!-- ==================== 3. FLASH SALE SECTION ==================== -->
-    <section v-if="flashSaleProducts.length" class="mx-auto mt-8 max-w-[1222px] px-4 sm:px-6">
-      <div class="overflow-hidden rounded-[20px] bg-gradient-to-br from-[#3e2a66] via-[#4c1d95] to-[#2e1065] p-5 text-white shadow-xl sm:p-7">
-        <div class="flex flex-wrap items-center justify-between gap-4">
+    <section id="flash-sale" v-if="flashSaleProducts.length" class="mx-auto mt-8 max-w-[1222px] px-4 sm:px-6">
+      <div class="relative overflow-hidden rounded-[20px] bg-gradient-to-br from-[#3e2a66] via-[#4c1d95] to-[#2e1065] p-5 text-white shadow-xl sm:p-7">
+        <div class="pointer-events-none absolute -right-4 -top-6 select-none text-[110px] font-black leading-none text-white/5">
+          11.11
+        </div>
+
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-3">
             <span class="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff5a55] to-[#f97316] px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider shadow">
               ⚡ FLASH SALE
@@ -212,7 +163,7 @@
           </div>
         </div>
 
-        <div class="mt-5 kho-grid-5">
+        <div class="relative z-10 mt-5 kho-grid-5">
           <KhoProductCard
             v-for="product in flashSaleProducts"
             :key="product.id"
@@ -224,38 +175,29 @@
       </div>
     </section>
 
-    <!-- ==================== 4. SẢN PHẨM NỔI BẬT (5-COL GRID) ==================== -->
-    <section class="mx-auto mt-10 max-w-[1222px] px-4 sm:px-6">
+    <!-- ==================== 4. CÔNG CỤ AI NỔI BẬT ==================== -->
+    <section v-if="aiProducts.length" class="mx-auto mt-10 max-w-[1222px] px-4 sm:px-6">
       <div class="mb-5 flex items-center justify-between gap-4">
         <div class="flex flex-1 items-center gap-3">
-          <h2 class="shrink-0 text-xl font-extrabold text-[#1c61e7] sm:text-2xl">Sản phẩm nổi bật</h2>
+          <h2 class="shrink-0 text-xl font-extrabold text-[#1c61e7] sm:text-2xl">Công cụ AI nổi bật</h2>
           <div class="h-[2px] flex-1 bg-gradient-to-r from-[#1c61e7]/30 to-transparent"></div>
         </div>
-        <RouterLink
-          to="/products"
-          class="shrink-0 text-sm font-bold text-[#1c61e7] transition hover:underline"
-        >
+        <RouterLink to="/categories/cong-cu-ai" class="shrink-0 text-sm font-bold text-[#1c61e7] hover:underline">
           Xem tất cả →
         </RouterLink>
       </div>
 
-      <div v-if="loading" class="kho-grid-5">
-        <div v-for="i in 5" :key="i" class="h-[320px] animate-pulse rounded-[16px] bg-slate-100"></div>
-      </div>
-      <div v-else-if="featuredProducts.length" class="kho-grid-5">
+      <div class="kho-grid-5">
         <KhoProductCard
-          v-for="product in featuredProducts"
+          v-for="product in aiProducts"
           :key="product.id"
           :product="product"
           @quick-buy="openQuickBuy"
         />
       </div>
-      <div v-else class="rounded-[16px] border border-dashed border-[#cbd5e1] py-12 text-center text-sm text-[#64748b]">
-        Chưa có sản phẩm nào. Hãy vào trang quản trị (/admin) để thêm sản phẩm đầu tiên!
-      </div>
     </section>
 
-    <!-- ==================== 5. GÓI ĐƯỢC CHỌN NHIỀU NHẤT (CYAN-BLUE GRADIENT) ==================== -->
+    <!-- ==================== 5. GÓI ĐƯỢC CHỌN NHIỀU NHẤT ==================== -->
     <section v-if="popularProducts.length" class="mt-12 bg-gradient-to-r from-[#0ea5e9] via-[#1c61e7] to-[#4f46e5] py-10">
       <div class="mx-auto max-w-[1222px] px-4 sm:px-6">
         <div class="mb-6 flex flex-wrap items-end justify-between gap-3 text-white">
@@ -284,35 +226,27 @@
       </div>
     </section>
 
-    <!-- ==================== 6. KHÁM PHÁ THEO DANH MỤC (TABS) ==================== -->
-    <section v-if="categories.length && allProducts.length" class="mx-auto mt-12 max-w-[1222px] px-4 sm:px-6">
+    <!-- ==================== 6. TÀI KHOẢN HỌC TẬP (WITH TABS) ==================== -->
+    <section v-if="studyProducts.length" class="mx-auto mt-12 max-w-[1222px] px-4 sm:px-6">
       <div class="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-[#e5edf7] pb-3">
-        <h2 class="text-xl font-extrabold text-[#0f172a] sm:text-2xl">Khám phá theo danh mục</h2>
-        <div class="flex flex-wrap items-center gap-4">
+        <h2 class="text-xl font-extrabold text-[#0f172a] sm:text-2xl">Tài Khoản Học Tập</h2>
+        <div class="flex flex-wrap items-center gap-5 text-sm font-bold">
           <button
+            v-for="tab in studyTabs"
+            :key="tab"
             type="button"
-            class="border-b-2 pb-1.5 text-sm font-bold transition"
-            :class="selectedTabCategory === 0 ? 'border-[#1c61e7] text-[#1c61e7]' : 'border-transparent text-[#64748b] hover:text-[#0f172a]'"
-            @click="selectedTabCategory = 0"
+            class="border-b-2 pb-1.5 transition"
+            :class="activeStudyTab === tab ? 'border-[#1c61e7] text-[#1c61e7]' : 'border-transparent text-[#64748b] hover:text-[#0f172a]'"
+            @click="activeStudyTab = tab"
           >
-            Tất cả
-          </button>
-          <button
-            v-for="cat in categories.slice(0, 6)"
-            :key="cat.id"
-            type="button"
-            class="border-b-2 pb-1.5 text-sm font-bold transition"
-            :class="selectedTabCategory === cat.id ? 'border-[#1c61e7] text-[#1c61e7]' : 'border-transparent text-[#64748b] hover:text-[#0f172a]'"
-            @click="selectedTabCategory = cat.id"
-          >
-            {{ getLocalizedText(cat.name) }}
+            {{ tab }}
           </button>
         </div>
       </div>
 
       <div class="kho-grid-5">
         <KhoProductCard
-          v-for="product in tabFilteredProducts"
+          v-for="product in studyProducts"
           :key="product.id"
           :product="product"
           @quick-buy="openQuickBuy"
@@ -320,53 +254,200 @@
       </div>
     </section>
 
-    <!-- ==================== 7. VÌ SAO CHỌN & QUY TRÌNH MUA ==================== -->
+    <!-- ==================== 7. VÌ SAO CHỌN TẠP HÓA AI ==================== -->
     <section class="mx-auto mt-14 max-w-[1222px] px-4 sm:px-6">
       <div class="rounded-[20px] border border-[#e5edf7] bg-[#f8faff] p-6 sm:p-8">
         <div class="text-center">
-          <span class="rounded-full bg-[#eaf3ff] px-3 py-1 text-xs font-bold text-[#1c61e7]">
-            Cam kết chất lượng
+          <span class="rounded-full bg-[#eaf3ff] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#1c61e7]">
+            VÌ SAO CHỌN {{ brandName }}
           </span>
-          <h2 class="mt-2 text-2xl font-extrabold text-[#0f172a]">Vì sao chọn {{ brandName }}?</h2>
-          <p class="mt-1 text-sm text-[#64748b]">Mua nhanh – nhận tài khoản tự động trong tích tắc</p>
+          <h2 class="mt-2 text-2xl font-extrabold text-[#0f172a] sm:text-3xl">Hơn 18.000 khách đã tin dùng</h2>
+          <p class="mt-1.5 text-sm text-[#475569]">Giao tự động, bảo hành 1 đổi 1, hỗ trợ 1-1 mỗi ngày.</p>
         </div>
 
-        <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="rounded-2xl border border-[#e5edf7] bg-white p-5 shadow-sm">
-            <div class="grid h-10 w-10 place-items-center rounded-xl bg-[#eaf3ff] text-[#1c61e7]">
-              <Zap class="h-5 w-5" />
-            </div>
-            <h3 class="mt-3 text-base font-bold text-[#0f172a]">Giao tự động 24/7</h3>
-            <p class="mt-1 text-xs leading-relaxed text-[#64748b]">
-              Hệ thống tự động trả tài khoản/key ngay trên web và qua email sau khi thanh toán.
-            </p>
+        <!-- 4 Stats -->
+        <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-2xl border border-[#e5edf7] bg-white p-4 text-center shadow-sm">
+            <div class="text-2xl font-extrabold text-[#1c61e7]">18.000+</div>
+            <div class="mt-0.5 text-xs font-medium text-[#64748b]">khách đã mua</div>
           </div>
-          <div class="rounded-2xl border border-[#e5edf7] bg-white p-5 shadow-sm">
-            <div class="grid h-10 w-10 place-items-center rounded-xl bg-[#eaf3ff] text-[#1c61e7]">
-              <ShieldCheck class="h-5 w-5" />
-            </div>
-            <h3 class="mt-3 text-base font-bold text-[#0f172a]">Bảo hành uy tín</h3>
-            <p class="mt-1 text-xs leading-relaxed text-[#64748b]">
-              Tài khoản chính chủ, ổn định và được hỗ trợ xử lý nhanh chóng suốt thời gian sử dụng.
-            </p>
+          <div class="rounded-2xl border border-[#e5edf7] bg-white p-4 text-center shadow-sm">
+            <div class="text-2xl font-extrabold text-[#1c61e7]">6.000+</div>
+            <div class="mt-0.5 text-xs font-medium text-[#64748b]">đơn mỗi tháng</div>
           </div>
-          <div class="rounded-2xl border border-[#e5edf7] bg-white p-5 shadow-sm">
-            <div class="grid h-10 w-10 place-items-center rounded-xl bg-[#eaf3ff] text-[#1c61e7]">
-              <CreditCard class="h-5 w-5" />
-            </div>
-            <h3 class="mt-3 text-base font-bold text-[#0f172a]">Giá tiết kiệm tới 70%</h3>
-            <p class="mt-1 text-xs leading-relaxed text-[#64748b]">
-              Chi phí hợp lý cho học sinh, sinh viên, designer, lập trình viên và doanh nghiệp.
-            </p>
+          <div class="rounded-2xl border border-[#e5edf7] bg-white p-4 text-center shadow-sm">
+            <div class="text-2xl font-extrabold text-[#1c61e7]">4,9/5</div>
+            <div class="mt-0.5 text-xs font-medium text-[#64748b]">điểm đánh giá</div>
           </div>
-          <div class="rounded-2xl border border-[#e5edf7] bg-white p-5 shadow-sm">
-            <div class="grid h-10 w-10 place-items-center rounded-xl bg-[#eaf3ff] text-[#1c61e7]">
-              <Headphones class="h-5 w-5" />
+          <div class="rounded-2xl border border-[#e5edf7] bg-white p-4 text-center shadow-sm">
+            <div class="text-2xl font-extrabold text-[#1c61e7]">~1 phút</div>
+            <div class="mt-0.5 text-xs font-medium text-[#64748b]">giao tài khoản</div>
+          </div>
+        </div>
+
+        <!-- 4 Feature Cards -->
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="flex flex-col justify-between rounded-2xl border border-[#e5edf7] bg-white p-5 shadow-sm">
+            <div>
+              <div class="grid h-10 w-10 place-items-center rounded-xl bg-[#eaf3ff] text-[#1c61e7]">
+                <Zap class="h-5 w-5" />
+              </div>
+              <h3 class="mt-3 text-base font-bold text-[#0f172a]">Giao nhanh, tự động</h3>
+              <p class="mt-1 text-xs leading-relaxed text-[#64748b]">
+                Thanh toán xong, tài khoản về email và trang Đơn hàng sau vài phút (8h–22h).
+              </p>
             </div>
-            <h3 class="mt-3 text-base font-bold text-[#0f172a]">Hỗ trợ 1-1 tận tâm</h3>
-            <p class="mt-1 text-xs leading-relaxed text-[#64748b]">
-              Đội ngũ kỹ thuật luôn sẵn sàng hỗ trợ cài đặt, kích hoạt và giải đáp thắc mắc.
-            </p>
+            <RouterLink to="/products" class="mt-3 text-xs font-bold text-[#1c61e7] hover:underline">Xem cách mua →</RouterLink>
+          </div>
+          <div class="flex flex-col justify-between rounded-2xl border border-[#e5edf7] bg-white p-5 shadow-sm">
+            <div>
+              <div class="grid h-10 w-10 place-items-center rounded-xl bg-[#eaf3ff] text-[#1c61e7]">
+                <CreditCard class="h-5 w-5" />
+              </div>
+              <h3 class="mt-3 text-base font-bold text-[#0f172a]">Giá tốt, trả bằng VNĐ</h3>
+              <p class="mt-1 text-xs leading-relaxed text-[#64748b]">
+                Rẻ hơn mua từ hãng, chuyển khoản ngân hàng QR nhanh chóng, không cần thẻ quốc tế.
+              </p>
+            </div>
+            <RouterLink to="/products" class="mt-3 text-xs font-bold text-[#1c61e7] hover:underline">Xem deal đang giảm →</RouterLink>
+          </div>
+          <div class="flex flex-col justify-between rounded-2xl border border-[#e5edf7] bg-white p-5 shadow-sm">
+            <div>
+              <div class="grid h-10 w-10 place-items-center rounded-xl bg-[#eaf3ff] text-[#1c61e7]">
+                <ShieldCheck class="h-5 w-5" />
+              </div>
+              <h3 class="mt-3 text-base font-bold text-[#0f172a]">Bảo hành 1 đổi 1</h3>
+              <p class="mt-1 text-xs leading-relaxed text-[#64748b]">
+                Tài khoản lỗi được đổi mới trong suốt thời hạn gói đã mua.
+              </p>
+            </div>
+            <RouterLink to="/about" class="mt-3 text-xs font-bold text-[#1c61e7] hover:underline">Xem chính sách →</RouterLink>
+          </div>
+          <div class="flex flex-col justify-between rounded-2xl border border-[#e5edf7] bg-white p-5 shadow-sm">
+            <div>
+              <div class="grid h-10 w-10 place-items-center rounded-xl bg-[#eaf3ff] text-[#1c61e7]">
+                <Headphones class="h-5 w-5" />
+              </div>
+              <h3 class="mt-3 text-base font-bold text-[#0f172a]">Hỗ trợ 1-1 tận tâm</h3>
+              <p class="mt-1 text-xs leading-relaxed text-[#64748b]">
+                Zalo, Telegram 8h–22h, hướng dẫn kích hoạt và cách dùng chi tiết.
+              </p>
+            </div>
+            <a href="https://zalo.me/0865890208" target="_blank" rel="noopener noreferrer" class="mt-3 text-xs font-bold text-[#1c61e7] hover:underline">Nhắn Zalo →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. KHÁM PHÁ CÔNG CỤ AI SPLIT BANNER ==================== -->
+    <section class="mx-auto mt-12 max-w-[1222px] px-4 sm:px-6">
+      <div class="grid overflow-hidden rounded-[20px] border border-[#e5edf7] bg-white shadow-[0_12px_32px_rgba(15,23,42,0.06)] lg:grid-cols-[1.2fr_1fr]">
+        <div class="flex flex-col justify-center p-6 sm:p-9">
+          <span class="w-fit rounded-full bg-[#eaf3ff] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#1c61e7]">
+            CÔNG CỤ AI
+          </span>
+          <h2 class="mt-3 text-2xl font-extrabold text-[#0f172a] sm:text-3xl">Khám phá công cụ AI</h2>
+          <p class="mt-2 text-sm text-[#475569]">
+            ChatGPT, Gemini, Grok, Kling… giá tốt hơn mua trực tiếp, dùng ngay sau khi thanh toán.
+          </p>
+
+          <div class="mt-4 grid grid-cols-2 gap-2.5 text-xs font-semibold text-[#1f2b45] sm:text-sm">
+            <div class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-[#16a34a]" /> Rẻ hơn mua từ hãng</div>
+            <div class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-[#16a34a]" /> Dùng ngay sau khi mua</div>
+            <div class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-[#16a34a]" /> Bảo hành 1 đổi 1</div>
+            <div class="flex items-center gap-2"><CheckCircle2 class="h-4 w-4 text-[#16a34a]" /> Hỗ trợ 1-1</div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-2">
+            <RouterLink
+              v-for="chip in ['ChatGPT Plus', 'Key API Claude', 'Muse AI', 'Kling AI', 'Grok AI']"
+              :key="chip"
+              :to="{ path: '/products', query: { q: chip } }"
+              class="rounded-full border border-[#dce6f7] bg-[#f8faff] px-3 py-1 text-xs font-semibold text-[#1f2b45] transition hover:border-[#1c61e7] hover:text-[#1c61e7]"
+            >
+              {{ chip }}
+            </RouterLink>
+          </div>
+
+          <RouterLink
+            to="/categories/cong-cu-ai"
+            class="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-[#1c61e7] px-6 py-3 text-sm font-bold text-white shadow transition hover:bg-[#1552cc]"
+          >
+            Xem tất cả công cụ AI
+            <ArrowRight class="h-4 w-4" />
+          </RouterLink>
+        </div>
+
+        <div class="relative flex min-h-[260px] items-center justify-center bg-gradient-to-br from-[#1c61e7] via-[#2563eb] to-[#4f46e5] p-6">
+          <img
+            src="https://khotaikhoan.net/wp-content/uploads/2026/10/robot-cong-cu-ai.webp?v=2"
+            alt="Khám phá công cụ AI"
+            loading="lazy"
+            class="max-h-[280px] w-auto object-contain drop-shadow-2xl"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. QUY TRÌNH MUA TÀI KHOẢN (3 STEPS) ==================== -->
+    <section class="mx-auto mt-14 max-w-[1222px] px-4 sm:px-6">
+      <div class="text-center">
+        <h2 class="text-2xl font-extrabold text-[#0f172a]">Quy trình mua tài khoản tại {{ brandName }}</h2>
+        <p class="mt-1.5 text-sm text-[#64748b]">Mua nhanh – nhận tài khoản trong 5–15 phút – kích hoạt linh hoạt tùy từng dịch vụ</p>
+      </div>
+
+      <div class="mt-7 grid gap-5 md:grid-cols-3">
+        <div class="rounded-[16px] border border-[#e5edf7] bg-white p-6 shadow-sm">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#1c61e7] text-sm font-extrabold text-white">1</span>
+          <h3 class="mt-3 text-base font-bold text-[#0f172a]">Chọn tài khoản phù hợp</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#64748b]">
+            Lựa chọn tài khoản AI, học tập, giải trí hoặc các dịch vụ bạn cần sử dụng.
+          </p>
+        </div>
+        <div class="rounded-[16px] border border-[#e5edf7] bg-white p-6 shadow-sm">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#1c61e7] text-sm font-extrabold text-white">2</span>
+          <h3 class="mt-3 text-base font-bold text-[#0f172a]">Thanh toán nhanh chóng</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#64748b]">
+            Chuyển khoản ngân hàng qua mã QR. Hệ thống tự xác nhận giao dịch trong 30 giây, không cần gửi biên lai.
+          </p>
+        </div>
+        <div class="rounded-[16px] border border-[#e5edf7] bg-white p-6 shadow-sm">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#1c61e7] text-sm font-extrabold text-white">3</span>
+          <h3 class="mt-3 text-base font-bold text-[#0f172a]">Nhận tài khoản &amp; kích hoạt</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#64748b]">
+            Tài khoản được gửi tự động sau khi thanh toán. Một số dịch vụ nâng cấp có thể mất thêm thời gian xử lý.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 10. KHÁCH HÀNG NÓI GÌ ==================== -->
+    <section class="mx-auto mt-14 max-w-[1222px] px-4 sm:px-6">
+      <div class="text-center">
+        <h2 class="text-2xl font-extrabold text-[#0f172a]">Khách hàng nói gì về {{ brandName }}?</h2>
+        <p class="mt-1.5 text-sm text-[#64748b]">Phản hồi chân thật từ khách hàng đã sử dụng</p>
+      </div>
+
+      <div class="mt-7 grid gap-5 md:grid-cols-3">
+        <div
+          v-for="rv in testimonials"
+          :key="rv.name"
+          class="flex flex-col justify-between rounded-[16px] border border-[#e5edf7] bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.05)]"
+        >
+          <div>
+            <div class="flex items-center gap-0.5 text-amber-400">
+              <Star v-for="s in 5" :key="s" class="h-4 w-4 fill-amber-400" />
+            </div>
+            <p class="mt-3 text-sm leading-relaxed text-[#334155]">“{{ rv.quote }}”</p>
+          </div>
+          <div class="mt-4 flex items-center gap-3 border-t border-[#f1f5f9] pt-3">
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-[#eaf3ff] text-xs font-extrabold text-[#1c61e7]">
+              {{ rv.name.charAt(0) }}
+            </span>
+            <div>
+              <div class="text-sm font-bold text-[#0f172a]">{{ rv.name }}</div>
+              <div class="text-xs text-[#64748b]">{{ rv.role }}</div>
+            </div>
           </div>
         </div>
       </div>
@@ -384,35 +465,32 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import {
   ArrowRight,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   CreditCard,
   Headphones,
-  LayoutGrid,
   ShieldCheck,
   Sparkles,
+  Star,
   Zap,
 } from 'lucide-vue-next'
 import { categoryAPI, productAPI } from '../../api'
 import { useAppStore } from '../../stores/app'
 import { useBannerCarousel } from '../../composables/useBannerCarousel'
-import { useLocalized, useProductLabels } from '../../composables/useProduct'
+import { useLocalized } from '../../composables/useProduct'
 import { usePageSeo } from '../../composables/usePageSeo'
 import KhoProductCard from './components/KhoProductCard.vue'
 import ProductQuickBuy from '../../components/ProductQuickBuy.vue'
 
 const appStore = useAppStore()
-const { getLocalizedText, siteCurrency, formatPrice } = useLocalized()
-const { hasPromotionPrice, getPromotionPriceAmount, getCardExclusivePrice } = useProductLabels()
+const { getLocalizedText } = useLocalized()
 const {
   banners,
   currentBannerIndex,
   bannerCount,
   heroImage,
-  heroBadge,
   heroTitle,
-  heroSubtitle,
-  heroPrimaryButtonText,
   onBannerTouchStart,
   onBannerTouchEnd,
   handleNextHeroBanner,
@@ -423,52 +501,66 @@ const {
   stopHeroAutoPlay,
 } = useBannerCarousel()
 
-
 usePageSeo({
   title: () => appStore.config?.brand?.site_name || 'Tạp Hóa AI',
 })
 
-const loading = ref(true)
 const allProducts = ref<any[]>([])
 const categories = ref<any[]>([])
-const selectedTabCategory = ref<number>(0)
+const activeStudyTab = ref('Ngoại Ngữ')
+const studyTabs = ['Ngoại Ngữ', 'Khoá Học', 'Đọc Sách', 'Tài Khoản Khác']
 
 const quickBuyOpen = ref(false)
 const quickBuyProduct = ref<any>(null)
 
 const brandName = computed(() => String(appStore.config?.brand?.site_name || '').trim() || 'Tạp Hóa AI')
-
-const getProductPrice = (p: any) => {
-  const ex = getCardExclusivePrice(p)
-  if (ex !== null) return ex
-  if (hasPromotionPrice(p)) return getPromotionPriceAmount(p)
-  return p?.price_amount ?? 0
-}
-
 const quickCategories = computed(() => categories.value.slice(0, 4))
-const featuredHeroProduct = computed(() => allProducts.value[0] || null)
-const secondaryHeroProducts = computed(() => [allProducts.value[1] || null, allProducts.value[2] || null])
+
+const hasTag = (p: any, tag: string) => Array.isArray(p?.tags) && p.tags.includes(tag)
 
 const flashSaleProducts = computed(() => {
-  const promos = allProducts.value.filter((p) => hasPromotionPrice(p))
-  if (promos.length >= 2) return promos.slice(0, 5)
-  return allProducts.value.slice(0, 5)
+  const list = allProducts.value.filter((p) => hasTag(p, 'section:flash'))
+  return (list.length ? list : allProducts.value).slice(0, 5)
 })
 
-const featuredProducts = computed(() => allProducts.value.slice(0, 10))
-const popularProducts = computed(() => allProducts.value.slice(0, 5))
-
-const tabFilteredProducts = computed(() => {
-  if (!selectedTabCategory.value) return allProducts.value.slice(0, 10)
-  return allProducts.value.filter((p) => p.category_id === selectedTabCategory.value).slice(0, 10)
+const aiProducts = computed(() => {
+  const list = allProducts.value.filter((p) => hasTag(p, 'section:ai'))
+  return (list.length ? list : allProducts.value).slice(0, 10)
 })
+
+const popularProducts = computed(() => {
+  const list = allProducts.value.filter((p) => hasTag(p, 'section:popular'))
+  return (list.length ? list : allProducts.value).slice(0, 5)
+})
+
+const studyProducts = computed(() => {
+  const list = allProducts.value.filter((p) => hasTag(p, 'section:study'))
+  return (list.length ? list : allProducts.value).slice(0, 5)
+})
+
+const testimonials = [
+  {
+    name: 'Hoàng Minh Đức',
+    role: 'Sinh viên',
+    quote: 'Lấy combo Netflix + Spotify dùng êm, không bị out acc. Hướng dẫn kích hoạt chi tiết, người không rành cũng làm được. Giá quá hợp lý cho sinh viên.',
+  },
+  {
+    name: 'Trương Hải Yến',
+    role: 'Nhân viên văn phòng',
+    quote: 'Acc dùng mượt, không bị out giữa chừng. Hướng dẫn chi tiết, mình làm theo là xong.',
+  },
+  {
+    name: 'Nguyễn Văn Hùng',
+    role: 'Freelancer',
+    quote: 'Mua Canva Pro với Office 365 ở đây 2 lần, giá rẻ hơn ngoài 30%, giao acc nhanh 5p. Dùng ổn không lỗi, hỗ trợ chat rep liền.',
+  },
+]
 
 const openQuickBuy = (product: any) => {
   quickBuyProduct.value = product
   quickBuyOpen.value = true
 }
 
-// Live daily countdown
 const countdown = ref({ hours: '02', minutes: '45', seconds: '00' })
 let countdownTimer: ReturnType<typeof setInterval> | null = null
 
@@ -477,10 +569,11 @@ const updateCountdown = () => {
   const end = new Date(now)
   end.setHours(23, 59, 59, 999)
   const diff = Math.max(0, Math.floor((end.getTime() - now.getTime()) / 1000))
-  const h = String(Math.floor(diff / 3600)).padStart(2, '0')
-  const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0')
-  const s = String(diff % 60).padStart(2, '0')
-  countdown.value = { hours: h, minutes: m, seconds: s }
+  countdown.value = {
+    hours: String(Math.floor(diff / 3600)).padStart(2, '0'),
+    minutes: String(Math.floor((diff % 3600) / 60)).padStart(2, '0'),
+    seconds: String(diff % 60).padStart(2, '0'),
+  }
 }
 
 onMounted(async () => {
@@ -493,15 +586,13 @@ onMounted(async () => {
       try {
         const [catRes, prodRes] = await Promise.all([
           categoryAPI.list(),
-          productAPI.list({ page: 1, page_size: 40 }),
+          productAPI.list({ page: 1, page_size: 50 }),
         ])
-        categories.value = (catRes.data?.data || []).filter((c: any) => !c.parent_id)
+        categories.value = (catRes.data?.data || []).filter((c: any) => !c.parent_id).sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
         allProducts.value = prodRes.data?.data || []
       } catch {
         categories.value = []
         allProducts.value = []
-      } finally {
-        loading.value = false
       }
     })(),
   ])
