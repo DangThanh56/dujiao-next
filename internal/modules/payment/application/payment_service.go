@@ -66,6 +66,7 @@ type PaymentService struct {
 	procurementSvc          ProcurementCreator
 	downstreamCallbackSvc   DownstreamCallbackEnqueuer
 	memberLevelSvc          MemberLevelProgressor
+	autoFulfillFallback     AutoFulfillFallback
 	paymentProviderRegistry paymentcontract.GatewayRegistry
 	resellerAccounting      resellerAccountingTransactions
 }

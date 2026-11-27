@@ -71,11 +71,25 @@ func (s *PaymentService) HandleSyncCallback(
 		Status:      result.Status,
 		ProviderRef: pickFirstNonEmpty(result.ProviderRef, payment.ProviderRef),
 		Amount:      result.Amount,
-		Currency:    strings.ToUpper(strings.TrimSpace(result.Currency)),
+		Currency:    resolveCallbackCurrency(result.Currency, payment),
 		PaidAt:      result.PaidAt,
 		Payload:     payload,
 	}
 	return s.HandleCallback(callbackInput)
+}
+
+// resolveCallbackCurrency 归一化回调币种；回调未携带币种时回落到支付记录里
+// 创建支付时落库的币种（即实际下发给网关的币种）。
+// epay / alipay 等同步表单回调报文只有金额没有币种，若在这里猜硬编码币种，
+// 非 CNY 站点（如 VND）的成功回调会被判为币种不符而拒绝，订单永远不发货。
+func resolveCallbackCurrency(callbackCurrency string, payment *paymentdomain.Payment) string {
+	if currency := strings.ToUpper(strings.TrimSpace(callbackCurrency)); currency != "" {
+		return currency
+	}
+	if payment == nil {
+		return ""
+	}
+	return strings.ToUpper(strings.TrimSpace(payment.Currency))
 }
 
 // HandlePaypalWebhook 处理 PayPal webhook。
@@ -360,7 +374,7 @@ func (s *PaymentService) commitVerifiedWebhook(
 		Status:      result.Status,
 		ProviderRef: pickFirstNonEmpty(result.ProviderRef, payment.ProviderRef),
 		Amount:      result.Amount,
-		Currency:    strings.ToUpper(strings.TrimSpace(result.Currency)),
+		Currency:    resolveCallbackCurrency(result.Currency, payment),
 		PaidAt:      result.PaidAt,
 		Payload:     payload,
 

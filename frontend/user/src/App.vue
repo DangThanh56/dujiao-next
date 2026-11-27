@@ -3,7 +3,17 @@
     <!-- 首次访问还不知道站点用哪套模板时先不渲染外壳，等配置返回（见 shellReady） -->
     <template v-if="shellReady">
       <!-- vault 模板：自带顶栏/页脚的外壳包裹页面（控制台仍走下方分支） -->
-      <VaultLayout v-if="activeTemplate === 'vault' && !isResellerConsole">
+      <KhotaikhoanLayout v-if="activeTemplate === 'khotaikhoan' && !isResellerConsole">
+        <ErrorBoundary>
+          <RouterView v-slot="{ Component }">
+            <Transition name="page-fade" mode="out-in">
+              <component :is="Component" />
+            </Transition>
+          </RouterView>
+        </ErrorBoundary>
+      </KhotaikhoanLayout>
+
+      <VaultLayout v-else-if="activeTemplate === 'vault' && !isResellerConsole">
         <ErrorBoundary>
           <RouterView v-slot="{ Component }">
             <Transition name="page-fade" mode="out-in">
@@ -65,6 +75,7 @@ import MobileBottomNav from './components/MobileBottomNav.vue'
 // 独立模板外壳按需加载，classic 用户不会拉取其 chunk/样式
 const VaultLayout = defineAsyncComponent(() => import('./templates/vault/layout/VaultLayout.vue'))
 const AtelierLayout = defineAsyncComponent(() => import('./templates/atelier/layout/AtelierLayout.vue'))
+const KhotaikhoanLayout = defineAsyncComponent(() => import('./templates/khotaikhoan/layout/KhotaikhoanLayout.vue'))
 
 // config 由 router.beforeEach 统一加载，无需在此重复调用
 const appStore = useAppStore()

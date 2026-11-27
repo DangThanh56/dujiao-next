@@ -189,7 +189,10 @@ func (a *alipayAdapter) VerifyCallback(raw jsonmap.JSON, form map[string][]strin
 		ProviderRef: providerRef,
 		Status:      status,
 		Amount:      amount,
-		Currency:    "CNY",
+		// alipay 同步回调报文不带币种字段（total_amount 只有金额），
+		// 这里不猜测 CNY：service 会用创建支付时落库并实际下发给网关的币种快照补齐，
+		// 否则非 CNY 站点（如 VND）的回调会因币种不一致被拒绝，订单永远不发货。
+		Currency:    "",
 		PaidAt:      paidAt,
 		Payload:     gatewaycommon.FormToJSON(form),
 	}, nil

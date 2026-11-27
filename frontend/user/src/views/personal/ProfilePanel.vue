@@ -34,6 +34,7 @@
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="vi-VN">Tiếng Việt</SelectItem>
               <SelectItem value="zh-CN">简体中文</SelectItem>
               <SelectItem value="zh-TW">繁體中文</SelectItem>
               <SelectItem value="en-US">English</SelectItem>

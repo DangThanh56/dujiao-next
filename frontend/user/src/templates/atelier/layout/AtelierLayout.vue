@@ -497,12 +497,14 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(naviga
 const shortcutLabel = isMac ? '⌘K' : 'Ctrl K'
 
 const languages = [
+  { code: 'vi-VN', name: 'Tiếng Việt' },
   { code: 'zh-CN', name: '简体中文' },
   { code: 'zh-TW', name: '繁體中文' },
   { code: 'en-US', name: 'English' },
 ]
 
 const currentLocaleLabel = computed(() => {
+  if (appStore.locale === 'vi-VN') return 'VI'
   if (appStore.locale === 'en-US') return 'EN'
   return appStore.locale === 'zh-TW' ? '繁' : '简'
 })

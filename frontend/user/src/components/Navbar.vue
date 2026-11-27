@@ -237,6 +237,7 @@ const menuItems = primaryNavItems
 const mobileDrawerItems = secondaryNavItems
 
 const languages = [
+  { code: 'vi-VN', name: 'Tiếng Việt' },
   { code: 'zh-CN', name: '简体中文' },
   { code: 'zh-TW', name: '繁體中文' },
   { code: 'en-US', name: 'English' },
@@ -245,7 +246,7 @@ const languages = [
 const currentLocale = computed(() => {
   const lang = languages.find(l => l.code === appStore.locale)
   if (!lang) return 'CN'
-  return lang.code === 'en-US' ? 'EN' : (lang.code === 'zh-CN' ? '简' : '繁')
+  return lang.code === 'vi-VN' ? 'VI' : (lang.code === 'en-US' ? 'EN' : (lang.code === 'zh-CN' ? '简' : '繁'))
 })
 
 const cartCount = computed(() => cartStore.totalItems)

@@ -64,6 +64,10 @@ func (s *PaymentService) enqueueOrderPaidAsync(order *orderdomain.Order, payment
 		}
 	}
 
+	// 自动交付不依赖异步队列：队列可用时投递任务，队列关闭或入队失败时同步兜底，
+	// 避免「已付款却永不发货」。必须在队列可用性判断之前触发。
+	s.dispatchAutoFulfillForOrder(order, log)
+
 	if s.queue == nil || !s.queue.Enabled() {
 		return
 	}
@@ -71,16 +75,6 @@ func (s *PaymentService) enqueueOrderPaidAsync(order *orderdomain.Order, payment
 		for _, child := range order.Children {
 			if child.Status == constants.OrderStatusFulfilling && hasManualFulfillmentItems(&child) {
 				s.enqueueManualFulfillmentPendingAsync(&child, order, log)
-			}
-			if shouldAutoFulfill(&child) {
-				if err := s.queue.EnqueueOrderAutoFulfill(child.ID); err != nil {
-					log.Warnw("payment_enqueue_auto_fulfill_failed",
-						"order_id", order.ID,
-						"child_order_id", child.ID,
-						"order_no", order.OrderNo,
-						"error", err,
-					)
-				}
 			}
 		}
 		// 上游采购：为包含上游交付类型的订单创建采购单
@@ -91,15 +85,6 @@ func (s *PaymentService) enqueueOrderPaidAsync(order *orderdomain.Order, payment
 	}
 	if order.Status == constants.OrderStatusFulfilling && hasManualFulfillmentItems(order) {
 		s.enqueueManualFulfillmentPendingAsync(order, nil, log)
-	}
-	if shouldAutoFulfill(order) {
-		if err := s.queue.EnqueueOrderAutoFulfill(order.ID); err != nil {
-			log.Warnw("payment_enqueue_auto_fulfill_failed",
-				"order_id", order.ID,
-				"order_no", order.OrderNo,
-				"error", err,
-			)
-		}
 	}
 	// 上游采购：为包含上游交付类型的订单创建采购单
 	s.enqueueProcurementAsync(order, log)
@@ -266,4 +251,91 @@ func (s *PaymentService) enqueueManualFulfillmentPendingAsync(order *orderdomain
 			"error", err,
 		)
 	}
+}
+
+// AutoFulfillFallback 是自动交付的最小端口：异步队列不可用时由它同步兜底。
+// 实现由装配层提供（internal/app/container），避免 payment 模块直接依赖
+// fulfillment 模块内部包（架构测试禁止跨模块内部依赖）。
+type AutoFulfillFallback interface {
+	AutoFulfillOrder(orderID uint) error
+}
+
+// SetAutoFulfillFallback 注入同步兜底交付能力。
+// 通过构造后 setter 注入而非 NewPaymentService 参数，避免 payment 与 fulfillment
+// 在装配期形成构造顺序上的循环依赖。
+func (s *PaymentService) SetAutoFulfillFallback(fallback AutoFulfillFallback) {
+	s.autoFulfillFallback = fallback
+}
+
+// dispatchAutoFulfill 触发单个订单的自动交付：队列可用时异步投递，
+// 队列关闭或入队失败时立即同步兜底，避免任务丢失导致「已付款却永不发货」。
+func (s *PaymentService) dispatchAutoFulfill(orderID, parentOrderID uint, orderNo string, log *zap.SugaredLogger) {
+	if orderID == 0 || log == nil {
+		return
+	}
+	if s.queue != nil && s.queue.Enabled() {
+		if err := s.queue.EnqueueOrderAutoFulfill(orderID); err == nil {
+			return
+		} else {
+			// 入队失败不能静默丢弃，降级为同步交付。
+			log.Warnw("payment_enqueue_auto_fulfill_failed",
+				"order_id", parentOrderID,
+				"child_order_id", orderID,
+				"order_no", orderNo,
+				"error", err,
+			)
+		}
+	}
+	s.runAutoFulfillSync(orderID, parentOrderID, orderNo, log)
+}
+
+// dispatchAutoFulfillForOrder 为订单分发自动交付：拆单订单逐个处理子订单，单订单处理自身。
+// 调用点必须在队列可用性判断之前，保证异步队列整体关闭时兜底路径仍被执行。
+func (s *PaymentService) dispatchAutoFulfillForOrder(order *orderdomain.Order, log *zap.SugaredLogger) {
+	if order == nil || log == nil {
+		return
+	}
+	if len(order.Children) > 0 {
+		for i := range order.Children {
+			child := &order.Children[i]
+			if shouldAutoFulfill(child) {
+				s.dispatchAutoFulfill(child.ID, order.ID, order.OrderNo, log)
+			}
+		}
+		return
+	}
+	if shouldAutoFulfill(order) {
+		s.dispatchAutoFulfill(order.ID, 0, order.OrderNo, log)
+	}
+}
+
+// runAutoFulfillSync 同步执行一次自动交付；未注入兜底实现时降级为告警日志。
+// 调用点已位于支付事务提交之后，因此这里不会把发货写入支付事务。
+func (s *PaymentService) runAutoFulfillSync(orderID, parentOrderID uint, orderNo string, log *zap.SugaredLogger) {
+	if orderID == 0 || log == nil {
+		return
+	}
+	if s.autoFulfillFallback == nil {
+		log.Warnw("payment_auto_fulfill_skipped_without_worker",
+			"order_id", parentOrderID,
+			"child_order_id", orderID,
+			"order_no", orderNo,
+			"reason", "queue_disabled_and_no_sync_fallback",
+		)
+		return
+	}
+	if err := s.autoFulfillFallback.AutoFulfillOrder(orderID); err != nil {
+		log.Warnw("payment_auto_fulfill_sync_failed",
+			"order_id", parentOrderID,
+			"child_order_id", orderID,
+			"order_no", orderNo,
+			"error", err,
+		)
+		return
+	}
+	log.Infow("payment_auto_fulfill_sync_done",
+		"order_id", parentOrderID,
+		"child_order_id", orderID,
+		"order_no", orderNo,
+	)
 }

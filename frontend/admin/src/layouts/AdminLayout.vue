@@ -970,9 +970,10 @@ onBeforeUnmount(() => {
               @update:modelValue="(value) => { if (value) applyLocale(String(value)) }"
             >
               <SelectTrigger class="h-8 w-[100px] md:w-[140px] text-xs">
-                <SelectValue :placeholder="t('admin.common.lang.zhCN')" />
+                <SelectValue placeholder="Tiếng Việt" />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="vi-VN">Tiếng Việt</SelectItem>
                 <SelectItem value="zh-CN">{{ t('admin.common.lang.zhCN') }}</SelectItem>
                 <SelectItem value="zh-TW">{{ t('admin.common.lang.zhTW') }}</SelectItem>
                 <SelectItem value="en-US">{{ t('admin.common.lang.enUS') }}</SelectItem>

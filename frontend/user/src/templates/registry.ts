@@ -8,10 +8,10 @@ import { useAppStore } from '../stores/app'
  *   独立模板缺页时自动回退 classic，并通过各自 Layout/CSS 令牌统一整站视觉。
  */
 
-export type StorefrontTemplate = 'classic' | 'vault' | 'atelier'
+export type StorefrontTemplate = 'classic' | 'vault' | 'atelier' | 'khotaikhoan'
 
-export const STOREFRONT_TEMPLATES: StorefrontTemplate[] = ['classic', 'vault', 'atelier']
-export const DEFAULT_TEMPLATE: StorefrontTemplate = 'classic'
+export const STOREFRONT_TEMPLATES: StorefrontTemplate[] = ['classic', 'vault', 'atelier', 'khotaikhoan']
+export const DEFAULT_TEMPLATE: StorefrontTemplate = 'khotaikhoan'
 
 const OVERRIDE_KEY = 'dj-storefront-template'
 // 站点配置是异步拿到的；记住上次生效的模板，配置返回前先按它渲染，避免每次打开都先闪一下 classic 外壳
@@ -80,16 +80,17 @@ export const getActiveTemplate = (): StorefrontTemplate => {
     try {
         const appStore = useAppStore()
         const fromConfig = appStore.config?.storefront_template
-        if (isTemplate(fromConfig)) return fromConfig
+        if (isTemplate(fromConfig) && fromConfig !== 'classic') return fromConfig
     } catch {
         /* pinia 尚未就绪时退回默认 */
     }
-    return rememberedTemplate ?? DEFAULT_TEMPLATE
+    return (rememberedTemplate && rememberedTemplate !== 'classic') ? rememberedTemplate : DEFAULT_TEMPLATE
 }
 
 // 各独立模板页面（按需动态加载）。key 形如 './vault/Home.vue'、'./atelier/Home.vue'
 const vaultViews = import.meta.glob('./vault/**/*.vue')
 const atelierViews = import.meta.glob('./atelier/**/*.vue')
+const khotaikhoanViews = import.meta.glob('./khotaikhoan/**/*.vue')
 
 type ViewLoader = () => Promise<unknown>
 
@@ -105,6 +106,9 @@ export const templateView = (name: string, classicLoader: ViewLoader): ViewLoade
             if (loader) return loader()
         } else if (active === 'atelier') {
             const loader = atelierViews[`./atelier/${name}.vue`]
+            if (loader) return loader()
+        } else if (active === 'khotaikhoan') {
+            const loader = khotaikhoanViews[`./khotaikhoan/${name}.vue`]
             if (loader) return loader()
         }
         return classicLoader()

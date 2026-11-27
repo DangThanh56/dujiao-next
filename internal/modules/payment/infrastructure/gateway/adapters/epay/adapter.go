@@ -264,7 +264,10 @@ func (a *epayAdapter) VerifyCallback(raw jsonmap.JSON, form map[string][]string,
 		ProviderRef: providerRef,
 		Status:      status,
 		Amount:      amount,
-		Currency:    "CNY",
+		// epay 同步回调报文不带法币币种字段（money 只有金额），
+		// 这里不猜测 CNY：service 会用创建支付时落库并实际下发给网关的币种快照补齐，
+		// 否则非 CNY 站点（如 VND）的回调会因币种不一致被拒绝，订单永远不发货。
+		Currency:    "",
 		PaidAt:      nil, // epay callback 不带付款时间字段
 		Payload:     gatewaycommon.FormToJSON(form),
 	}, nil

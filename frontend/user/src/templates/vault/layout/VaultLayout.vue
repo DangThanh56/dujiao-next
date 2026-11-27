@@ -131,7 +131,7 @@
             <span>Dujiao-Next</span>
           </a>
         </div>
-        <span>简体中文 · 繁體 · English</span>
+        <span>Tiếng Việt · 简体中文 · 繁體 · English</span>
       </div>
     </footer>
   </div>
@@ -220,6 +220,7 @@ const contact = computed(() => appStore.config?.contact as { telegram?: string; 
 const cartCount = computed(() => cartStore.totalItems)
 
 const languages = [
+  { code: 'vi-VN', name: 'Tiếng Việt' },
   { code: 'zh-CN', name: '简体中文' },
   { code: 'zh-TW', name: '繁體中文' },
   { code: 'en-US', name: 'English' },
